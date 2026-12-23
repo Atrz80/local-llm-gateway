@@ -1,0 +1,10 @@
+{
+  "name": "local-llm-gateway",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "installMaven": true }
+  },
+  "postCreateCommand": "curl -fsSL https://ollama.com/install.sh | sh && (ollama serve > /tmp/ollama.log 2>&1 &) && sleep 5 && ollama pull llama3.2:1b && ollama pull nomic-embed-text",
+  "forwardPorts": [8080, 11434],
+  "customizations": { "vscode": { "extensions": ["vscjava.vscode-java-pack"] } }
+}
