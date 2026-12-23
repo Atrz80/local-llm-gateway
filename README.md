@@ -274,3 +274,20 @@ Coverage report: `target/site/jacoco/index.html` after `mvn verify`
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Try it in GitHub Codespaces
+
+No local setup needed: open the repository, click **Code > Codespaces > Create codespace on main**. The devcontainer installs Java 21, Maven and Ollama, and pulls `llama3.2:1b` and `nomic-embed-text`.
+
+Then in the Codespace terminal:
+
+```bash
+ollama serve &
+SPRING_PROFILES_ACTIVE=eco mvn spring-boot:run
+```
+
+And in a second terminal:
+
+```bash
+./examples/demo.sh
+```
