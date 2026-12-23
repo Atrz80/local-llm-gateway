@@ -1,0 +1,12 @@
+# Eco: ~2-3 GB RAM total. 1B model, tiny context, one request at a time.
+gateway:
+  ollama:
+    default-model: llama3.2:1b
+    small-model: llama3.2:1b
+    large-model: llama3.2:3b
+    num-ctx: 1024
+    max-concurrency: 1
+    keep-alive: 2m
+  agents:
+    max-context-tokens: 512
+    max-reply-tokens: 160

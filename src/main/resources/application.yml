@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  application:
+    name: local-llm-gateway
+gateway:
+  ollama:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    default-model: ${OLLAMA_DEFAULT_MODEL:llama3.2}
+    embedding-model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+    small-model: ${OLLAMA_SMALL_MODEL:llama3.2:1b}
+    large-model: ${OLLAMA_LARGE_MODEL:llama3.2}
+    keep-alive: ${OLLAMA_KEEP_ALIVE:5m}
+    num-ctx: ${OLLAMA_NUM_CTX:2048}
+    max-concurrency: ${OLLAMA_MAX_CONCURRENCY:1}
+  cache:
+    ttl: ${CACHE_TTL:10m}
+    max-entries: ${CACHE_MAX_ENTRIES:500}
+  rate-limit:
+    requests-per-minute: ${RATE_LIMIT_RPM:60}
+  voice:
+    enabled: ${VOICE_ENABLED:false}
+    whisper-url: ${WHISPER_URL:http://localhost:8081}
+    piper-command: ${PIPER_COMMAND:piper}
+    piper-model: ${PIPER_MODEL:}
+    language: ${VOICE_LANGUAGE:auto}
+  agents:
+    max-context-tokens: ${AGENT_MAX_CONTEXT_TOKENS:1024}
+    max-reply-tokens: ${AGENT_MAX_REPLY_TOKENS:256}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

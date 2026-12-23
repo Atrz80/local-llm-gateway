@@ -1,0 +1,12 @@
+# Balanced: ~6-8 GB RAM. 3B everyday, 8B only when the responder escalates.
+gateway:
+  ollama:
+    default-model: llama3.2
+    small-model: llama3.2:3b
+    large-model: llama3.1:8b
+    num-ctx: 4096
+    max-concurrency: 2
+    keep-alive: 10m
+  agents:
+    max-context-tokens: 2048
+    max-reply-tokens: 384

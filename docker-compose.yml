@@ -1,0 +1,35 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    # Uncomment if you have an NVIDIA GPU and the container toolkit installed:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_DEFAULT_MODEL: ${OLLAMA_DEFAULT_MODEL:-llama3.2}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+    depends_on:
+      - ollama
+
+volumes:
+  ollama-models:
+
+  # Optional voice services (run on the host is simpler for audio devices):
+  # whisper.cpp: build from https://github.com/ggerganov/whisper.cpp and run
+  #   ./whisper-server -m models/ggml-base-q5_1.bin --port 8081
+  # Piper: install the binary + a voice .onnx, then set VOICE_ENABLED=true,
+  #   WHISPER_URL and PIPER_MODEL on the gateway service.
