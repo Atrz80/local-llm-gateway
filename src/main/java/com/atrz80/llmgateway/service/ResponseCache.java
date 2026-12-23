@@ -1,6 +1,7 @@
 package com.atrz80.llmgateway.service;
 
 import com.atrz80.llmgateway.config.GatewayProperties;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -24,6 +25,7 @@ public class ResponseCache {
     private final int maxEntries;
     private final Clock clock;
 
+    @Autowired
     public ResponseCache(GatewayProperties properties) {
         this(properties.cache().ttl(), properties.cache().maxEntries(), Clock.systemUTC());
     }

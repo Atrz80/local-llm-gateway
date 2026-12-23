@@ -36,7 +36,11 @@ public class VoiceWebSocket {
     private Mono<Void> handle(WebSocketSession session) {
         return session.receive()
             .filter(msg -> msg.getType() == WebSocketMessage.Type.BINARY)
-            .concatMap(msg -> respond(session, msg.getPayloadAsBytes()))
+            .concatMap(msg -> {
+                byte[] wav = new byte[msg.getPayload().readableByteCount()];
+                msg.getPayload().read(wav);
+                return respond(session, wav);
+            })
             .then();
     }
 

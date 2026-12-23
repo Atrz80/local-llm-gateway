@@ -206,13 +206,61 @@ instead of reloading per request, capped context (`OLLAMA_NUM_CTX`), capped
 replies, and a hard concurrency limit so a burst cannot thrash the CPU.
 CPU-only is fine for eco; a GPU only changes speed, not the design.
 
-## Tests
+## Practical example
 
-Unit tests cover the pure logic (chunking, cosine similarity, cache TTL/eviction, rate limiter windows, rule routing, token budgets, calculator, notes) and need neither Ollama nor a running server:
+With the gateway running (see "Run it" above), [`examples/demo.sh`](examples/demo.sh)
+walks the whole surface in one go: health, an agent answering with a local
+tool, an agent chat through the small model, RAG ingest + query, and voice
+status. Real output captured against a stubbed Ollama (model answers are the
+stub's; with a real model only the `reply`/`answer` text changes):
+
+```text
+== Health ==
+{"ollama":"up","gateway":"up"}
+== Agent with a local tool (no model call, free) ==
+{"reply":"6 * 7 = 42","intent":"TOOL","agentsUsed":["router","tool"],"model":"none"}
+== Agent chat (small local model) ==
+{"reply":"Stubbed answer.","intent":"CHAT","agentsUsed":["router","responder"],"model":"llama3.2:1b"}
+== RAG: ingest a note, then ask about it ==
+{"totalChunks":1,"source":"notes.md","chunksIngested":1}
+{"answer":"Stubbed answer.","sources":[{"source":"notes.md","text":"The gateway caches identical chat requests for ten minutes by default.","score":1.0}]}
+== Voice status (false/false unless whisper.cpp + Piper are configured) ==
+{"stt":false,"tts":false}
+```
+
+Voice session, once whisper.cpp and Piper are configured (illustrative; the
+transcript and spoken reply depend on your models):
 
 ```bash
-mvn test
+curl -s localhost:8080/api/voice/chat -F file=@question.wav
+# {"transcript":"calculate six times seven","reply":"6 * 7 = 42",
+#  "intent":"TOOL","agentsUsed":["router","tool"],"audioBase64":"<wav>"}
 ```
+
+## Tests
+
+```bash
+mvn test     # unit + integration, no Ollama or GPU needed
+mvn verify   # same, plus JaCoCo coverage report and the 70% line gate
+```
+
+Unit tests cover the pure logic (chunking, cosine similarity, cache
+TTL/eviction, rate limiter windows, rule routing, token budgets, calculator,
+notes). Integration tests (`src/test/java/.../it/`) boot the real Spring app
+on a random port and stub Ollama with **WireMock**: chat and its cache,
+NDJSON-to-SSE streaming, embeddings, models/health, RAG ingest + query, agent
+tool and model paths, voice degradation, validation, and 502 handling when
+Ollama errors or is down.
+
+Why WireMock and not Testcontainers: Ollama is the only external dependency,
+and its contract is plain HTTP/JSON. A container would add a heavy image plus
+multi-GB model downloads and GPU-less inference to every run, for the same
+contract coverage WireMock gives deterministically in seconds. The trade-off
+is explicit: model quality itself is not tested here, only that the gateway
+speaks Ollama's API correctly.
+
+Coverage report: `target/site/jacoco/index.html` after `mvn verify`
+(79% line coverage at the time of writing; the build fails below 70%).
 
 ## Roadmap
 
