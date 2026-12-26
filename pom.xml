@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.atrz80</groupId>
+    <groupId>com.arengineering</groupId>
     <artifactId>local-llm-gateway</artifactId>
     <version>0.1.0</version>
     <name>local-llm-gateway</name>
